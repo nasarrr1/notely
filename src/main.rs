@@ -1,20 +1,6 @@
-use ratatui::{DefaultTerminal, Frame};
+mod app;
+mod ui;
 
-fn main() -> color_eyre::Result<()> {
-    color_eyre::install()?;
-    ratatui::run(app)?;
-    Ok(())
-}
-
-fn app(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
-    loop {
-        terminal.draw(render)?;
-        if crossterm::event::read()?.is_key_press() {
-            break Ok(());
-        }
-    }
-}
-
-fn render(frame: &mut Frame) {
-    frame.render_widget("hello notely", frame.area());
+fn main() -> std::io::Result<()> {
+    ratatui::run(|terminal| app::App::new()?.run(terminal))
 }
