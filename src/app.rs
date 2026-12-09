@@ -1,12 +1,11 @@
 use ratatui::{
     DefaultTerminal, Frame,
     crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
-    widgets::{Block, Paragraph},
 };
 
 use std::time::{Duration, Instant};
 
-use crate::ui::file_picker::FilePicker;
+use crate::ui::{editor::Editor, file_picker::FilePicker};
 
 const TICK_RATE: Duration = Duration::from_millis(500);
 
@@ -14,6 +13,7 @@ pub struct App {
     running: bool,
     show_popup: bool,
     file_picker: FilePicker,
+    editor: Editor,
 }
 
 impl App {
@@ -22,6 +22,7 @@ impl App {
             running: true,
             show_popup: false,
             file_picker: FilePicker::new()?,
+            editor: Editor::new(),
         })
     }
 
@@ -58,25 +59,26 @@ impl App {
             } else {
                 self.file_picker.handle_exp_key(key)?;
             }
+
             return Ok(());
         }
 
-        match key.code {
-            KeyCode::Esc => self.running = false,
-            KeyCode::Char('f') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                self.show_popup = true;
-            }
-            _ => {}
+        if key.code == KeyCode::Char('f') && key.modifiers.contains(KeyModifiers::CONTROL) {
+            self.show_popup = true;
+            return Ok(());
         }
+        if key.code == KeyCode::Char('q') && key.modifiers.contains(KeyModifiers::CONTROL) {
+            self.running = false;
+            return Ok(());
+        }
+
+        self.editor.handle_editor_key(key);
+
         Ok(())
     }
 
-    fn render(&self, frame: &mut Frame) {
-        let status_widget =
-            Paragraph::new("this app is alive").block(Block::bordered().title(" Main "));
-
-        frame.render_widget(status_widget, frame.area());
-
+    fn render(&mut self, frame: &mut Frame) {
+        self.editor.render(frame, frame.area());
         if self.show_popup {
             self.file_picker.render(frame);
         }
