@@ -1,3 +1,4 @@
+use crossterm::event::KeyCode;
 use ratatui::{
     Frame,
     crossterm::event::{Event, KeyEvent},
@@ -38,10 +39,18 @@ impl FilePicker {
         frame.render_widget_ref(self.explorer.widget(), popup_area);
     }
 
-    pub fn handle_exp_key(&mut self, key: KeyEvent) -> std::io::Result<()> {
+    pub fn handle_exp_key(
+        &mut self,
+        key: KeyEvent,
+    ) -> color_eyre::Result<Option<std::path::PathBuf>> {
         let event = Event::Key(key);
-        self.explorer.handle(&event)?;
 
-        Ok(())
+        if key.code == KeyCode::Enter && self.explorer.current().is_file() {
+            let path = self.explorer.current().path.clone();
+            Ok(Some(path))
+        } else {
+            self.explorer.handle(&event)?;
+            Ok(None)
+        }
     }
 }

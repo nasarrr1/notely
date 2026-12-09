@@ -1,5 +1,5 @@
 use edtui::{
-    EditorEventHandler, EditorState, EditorStatusLine, EditorTheme, EditorView, LineNumbers,
+    EditorEventHandler, EditorState, EditorStatusLine, EditorTheme, EditorView, LineNumbers, Lines,
     SyntaxHighlighter,
 };
 use ratatui::style::Color;
@@ -23,8 +23,16 @@ impl Editor {
         }
     }
 
+    pub fn set_content(&mut self, content: String) {
+        self.state.lines = Lines::from(content);
+    }
+
     pub fn handle_editor_key(&mut self, key: ratatui::crossterm::event::KeyEvent) {
         self.event_handler.on_key_event(key, &mut self.state);
+    }
+
+    pub fn get_content(&self) -> String {
+        self.state.lines.to_string()
     }
 
     pub fn render(&mut self, frame: &mut Frame, area: Rect) {

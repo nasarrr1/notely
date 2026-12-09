@@ -1,6 +1,6 @@
 mod app;
 mod ui;
 
-fn main() -> std::io::Result<()> {
+fn main() -> color_eyre::Result<()> {
     ratatui::run(|terminal| app::App::new()?.run(terminal))
 }
